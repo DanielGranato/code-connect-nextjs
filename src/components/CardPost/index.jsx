@@ -1,9 +1,11 @@
 import Image from "next/image"
+import Link from "next/link"
 import { Avatar } from "../Avatar"
 import styles from './cardPost.module.css'
 
 export const CardPost = ({ post }) => {
     return (
+        <Link href={`/posts/${post.slug}`} className={styles.link}>
         <article className={styles.card}>
             <header className={styles.header}>
                 <figure>
@@ -26,5 +28,6 @@ export const CardPost = ({ post }) => {
                 />
             </footer>
         </article>
+        </Link>
     )
 }

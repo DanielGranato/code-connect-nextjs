@@ -1,5 +1,10 @@
+.link {
+    text-decoration: none;
+    cursor: pointer;
+}
+
 .card {
-    width: 486px;
+    width: 100%;
     border-radius: 8px;
     background: #171D1F;
 }
@@ -12,6 +17,12 @@
 
 .header figure {
     margin: 0;
+}
+
+.header img {
+    display: block;
+    max-width: 100%;
+    height: auto;
 }
 
 .body {
