@@ -1,4 +1,5 @@
 import { CardPost } from "@/components/CardPost"
+import logger from "@/logger"
 
 /*const post = {
 
@@ -19,8 +20,10 @@ import { CardPost } from "@/components/CardPost"
 async function getAllPosts () {
   const response = await fetch('http://localhost:3042/posts')
   if (!response.ok) {
+    logger.error('Ops, alguma coisa correu mal')
     throw new Error(`Falha ao buscar os posts: ${response.status}`)
   }
+  logger.info('Posts obtidos com sucesso')
   return response.json()
 }
 
