@@ -3,16 +3,16 @@ import Link from "next/link"
 import { Avatar } from "../Avatar"
 import styles from './cardPost.module.css'
 
-export const CardPost = ({ post }) => {
+export const CardPost = ({ post, highlight }) => {
     return (
         <Link href={`/posts/${post.slug}`} className={styles.link}>
-        <article className={styles.card}>
+        <article className={`${styles.card} ${highlight ? styles.cardHighlight : ''}`}>
             <header className={styles.header}>
-                <figure>
-                    <Image 
-                        src={post.cover} 
-                        width={438} 
-                        height={133} 
+                <figure className={`${styles.cover} ${highlight ? styles.coverHighlight : ''}`}>
+                    <Image
+                        src={post.cover}
+                        fill
+                        sizes={highlight ? '993px' : '486px'}
                         alt={`Capa do post de titulo: ${post.title}`} 
                     />
                 </figure>
