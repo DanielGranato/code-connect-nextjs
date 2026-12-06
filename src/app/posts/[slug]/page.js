@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation"
 import logger from "@/logger"
+import { remark } from "remark"
+import html from "remark-html"
 
 async function getPostBySlug(slug) {
     const response = await fetch(`http://localhost:3042/posts?slug=${slug}`)
@@ -14,12 +16,23 @@ async function getPostBySlug(slug) {
     if (posts.length === 0) {
         notFound()
     }
-    return posts[0]
+    const post = posts[0]
+
+    // converte o markdown do post em HTML (roda no servidor)
+    const processedContent = await remark().use(html).process(post.markdown)
+    post.markdown = processedContent.toString()
+
+    return post
 }
 
 const PagePost = async ({ params }) => {
     const post = await getPostBySlug(params.slug)
-    return <h1 style={{ color: 'white' }}>{post.title}</h1>
+    return (
+        <div>
+            <h1 style={{ color: 'white' }}>{post.title}</h1>
+            <div dangerouslySetInnerHTML={{ __html: post.markdown }} />
+        </div>
+    )
 }
 
 export default PagePost
