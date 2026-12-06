@@ -15,14 +15,26 @@
     padding: 24px;
 }
 
+.cardHighlight {
+    width: 993px;
+    max-width: 100%;
+}
+
 .header figure {
     margin: 0;
+    position: relative;
+}
+
+.cover {
+    height: 133px;
+}
+
+.coverHighlight {
+    height: 300px;
 }
 
 .header img {
-    display: block;
-    max-width: 100%;
-    height: auto;
+    object-fit: cover;
 }
 
 .body {

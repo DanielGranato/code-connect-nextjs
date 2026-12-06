@@ -2,6 +2,8 @@ import { notFound } from "next/navigation"
 import logger from "@/logger"
 import { remark } from "remark"
 import html from "remark-html"
+import { CardPost } from "@/components/CardPost"
+import styles from "./page.module.css"
 
 async function getPostBySlug(slug) {
     const response = await fetch(`http://localhost:3042/posts?slug=${slug}`)
@@ -29,8 +31,11 @@ const PagePost = async ({ params }) => {
     const post = await getPostBySlug(params.slug)
     return (
         <div>
-            <h1 style={{ color: 'white' }}>{post.title}</h1>
-            <div dangerouslySetInnerHTML={{ __html: post.markdown }} />
+            <CardPost post={post} highlight />
+            <h3 className={styles.subtitle}>Código:</h3>
+            <div className={styles.code}>
+                <div dangerouslySetInnerHTML={{ __html: post.markdown }} />
+            </div>
         </div>
     )
 }
