@@ -22,3 +22,11 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
       # 'POSTGRES_HOST_AUTH_METHOD' define o método de autenticação.
       # 'trust' significa que não é necessária senha para conectar ao banco de dados. Isso não é recomendado para ambientes de produção por razões de segurança.
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # 'volumes' monta o volume nomeado 'postgres_data' na pasta onde o PostgreSQL guarda os dados dentro do contêiner ('/var/lib/postgresql/data').
+
+volumes:
+  postgres_data:
+  # Declara o volume nomeado 'postgres_data', gerenciado pelo Docker. Os dados do banco ficam nele, fora do contêiner, e por isso persistem quando o contêiner é recriado (por exemplo, com '--force-recreate' ou 'docker compose down'). Só 'docker compose down -v' ou 'docker volume rm' apagam os dados.
