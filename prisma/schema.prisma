@@ -12,7 +12,7 @@ model User {
   name String
   username String @unique
   avatar String
-  Post Post[]
+  post Post[]
 }
 
 model Post {
