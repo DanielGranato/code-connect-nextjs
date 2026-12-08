@@ -11,6 +11,9 @@ async function getAllPosts (page) {
     const posts = await db.post.findMany({
       skip: (page - 1) * POSTS_PER_PAGE,
       take: POSTS_PER_PAGE,
+      include: {
+        author: true,
+      },
     })
     const total = await db.post.count()
     const prev = page > 1 ? page - 1 : null
