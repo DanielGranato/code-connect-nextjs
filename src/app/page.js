@@ -11,6 +11,7 @@ async function getAllPosts (page) {
     const posts = await db.post.findMany({
       skip: (page - 1) * POSTS_PER_PAGE,
       take: POSTS_PER_PAGE,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: {
         author: true,
       },
