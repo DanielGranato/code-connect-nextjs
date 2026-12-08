@@ -4,21 +4,25 @@ import { remark } from "remark"
 import html from "remark-html"
 import { CardPost } from "@/components/CardPost"
 import styles from "./page.module.css"
+import db from "../../../../prisma/db"
 
 async function getPostBySlug(slug) {
-    const response = await fetch(`http://localhost:3042/posts?slug=${slug}`)
-    if (!response.ok) {
-        logger.error('Ops, alguma coisa correu mal')
-        throw new Error(`Falha ao buscar o post: ${response.status}`)
+    let post
+    try {
+        post = await db.post.findFirst({
+            where: { slug },
+            include: { author: true },
+        })
+    } catch (error) {
+        logger.error('Ops, alguma coisa correu mal', { error })
+        throw error
     }
-    logger.info('Post obtido com sucesso')
 
-    // json-server 0.17 devolve um array, mesmo com um único resultado
-    const posts = await response.json()
-    if (posts.length === 0) {
+    // fora do try/catch: notFound() funciona lançando uma exceção interna do Next
+    if (!post) {
         notFound()
     }
-    const post = posts[0]
+    logger.info('Post obtido com sucesso')
 
     // converte o markdown do post em HTML (roda no servidor)
     const processedContent = await remark().use(html).process(post.markdown)
