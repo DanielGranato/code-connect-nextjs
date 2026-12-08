@@ -74,10 +74,11 @@
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) 18.17 or later
+- [Docker](https://www.docker.com/) with Docker Compose, to run PostgreSQL
 
 ### Running locally
 
-The app needs **two processes** running at the same time: the fake API and the Next.js server.
+The app reads its data from a PostgreSQL database, which runs in Docker. Next.js talks to it directly through Prisma, so there is no separate API to start.
 
 ```bash
 # 1. Clone and install
@@ -85,10 +86,19 @@ git clone https://github.com/DanielGranato/code-connect-nextjs.git
 cd code-connect-nextjs
 npm install
 
-# 2. Start the API (terminal 1) → http://localhost:3042/posts
-npm run api
+# 2. Create the environment file
+#    For the Docker setup use: user "postgres", password "postgres" (any value works, the
+#    database uses "trust" authentication) and database "codeconnect_dev"
+cp .env.example .env
 
-# 3. Start Next.js (terminal 2) → http://localhost:3000
+# 3. Start PostgreSQL → localhost:5433 (reachable only from this machine)
+docker compose up -d
+
+# 4. Create the tables and load the seed data (author and 12 posts)
+npx prisma migrate dev
+npx prisma db seed
+
+# 5. Start Next.js → http://localhost:3000
 npm run dev
 ```
 
@@ -97,7 +107,6 @@ npm run dev
 | Script | Description |
 |---|---|
 | `npm run dev` | Starts Next.js in development mode |
-| `npm run api` | Starts json-server on port 3042, watching `posts.json` |
 | `npm run build` | Creates the production build |
 | `npm run start` | Runs the production build |
 | `npm run lint` | Runs ESLint |
