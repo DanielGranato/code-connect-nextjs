@@ -11,8 +11,8 @@ export default function NotFound() {
     <div className={style.container}>
       <Image src={banner} alt="Erro 404" />
       <Heading>Página não encontrada</Heading>
-      <p className={style.text}>Não encontramos o que você procura, volte para seguir navegando.</p>
-      <Link href="/">
+      <p className={style.textSmall}>Não encontramos o que você procura, volte para seguir navegando.</p>
+      <Link href="/" className={style.link}>
         Voltar ao feed <ArrowBack color='#81FE88'/>
       </Link>
     </div>
