@@ -2,107 +2,174 @@
 
 ![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black)
-![json-server](https://img.shields.io/badge/API-json--server-2C8EBB)
-![Status](https://img.shields.io/badge/status-in%20progress-orange)
+![Prisma](https://img.shields.io/badge/Prisma-5.22-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-**Code Connect** is a social network for developers, where each post shares an idea and a code snippet. It is being built from scratch with **Next.js 14 (App Router)** while following Alura's *Next.js 14* learning track, with a focus on **server-side rendering (SSR)**.
+Code Connect is a social network for developers, where each post shares an idea and a code snippet. It is a full-stack application built with the **Next.js 14 App Router**: pages are rendered on the server and read from a **PostgreSQL** database through **Prisma**, with no separate backend.
 
-> 📚 This is a study project. The goal is to understand how Next.js works, step by step, rather than to ship features fast.
+This is a study project, built while following Alura's *Next.js 14* learning track. The goal is to understand how the framework works, step by step, rather than to ship features quickly.
 
----
+## Table of contents
 
-## ✨ Features
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Database](#database)
+- [Available scripts](#available-scripts)
+- [Routes](#routes)
+- [Project structure](#project-structure)
+- [Roadmap](#roadmap)
+- [Credits](#credits)
 
-- **Post feed** with a responsive grid of cards, rendered on the server
-- **Pagination** through the `?page=` query string (6 posts per page)
-- **Post details page** at `/posts/[slug]`, with a highlighted card and the post's code snippet
-- **Markdown to HTML** conversion of code snippets on the server, with `remark`
-- **404 page** for posts that do not exist (`notFound()`)
-- **Optimized images** with `next/image`, including remote covers and avatars
-- **Optimized fonts** with `next/font` (Prompt, from Google Fonts)
-- **Structured logs** with `winston`, written to `error.log` and `combined.log`
-- **SEO metadata** through the `metadata` export
+## Features
 
-## 🧠 What I practiced
+- Post feed rendered on the server, laid out as a responsive card grid
+- Search by post title (case-insensitive), kept across pages
+- Pagination through the `?page=` query string, six posts per page, newest first
+- Post details page with the author and a code snippet converted from Markdown on the server
+- Custom 404 page and a client-side error page
+- Optimized images with `next/image` (including remote covers and avatars) and fonts with `next/font`
+- Structured server-side logging with `winston`
 
-| Concept | Where it shows up |
+## Tech stack
+
+| Area | Technology |
 |---|---|
-| App Router and file-based routing | `src/app/page.js`, `src/app/posts/[slug]/page.js` |
-| Root layout shared by every page | `src/app/layout.js` (sidebar + page content) |
-| Async Server Components fetching data with `await` | Home and post details pages |
-| Dynamic routes with `params` | `/posts/[slug]` |
-| Reading the query string with `searchParams` | Pagination on the home page |
-| `notFound()` for missing resources | Post details page |
-| `next/image` with `remotePatterns` | `CardPost`, `Avatar`, `next.config.mjs` |
-| `next/font` | `src/app/layout.js` |
-| CSS Modules | One `*.module.css` file per component and page |
-| Server-side logging | `src/logger.js` |
+| Framework | [Next.js 14](https://nextjs.org/) (App Router) and [React 18](https://react.dev/) |
+| Language | JavaScript |
+| Styling | CSS Modules |
+| Database | [PostgreSQL 15](https://www.postgresql.org/), running in Docker |
+| ORM | [Prisma](https://www.prisma.io/) 5.22 |
+| Markdown | [remark](https://github.com/remarkjs/remark) and [remark-html](https://github.com/remarkjs/remark-html) |
+| Logging | [winston](https://github.com/winstonjs/winston) |
 
-## 🛠️ Tech stack
+## Architecture
 
-- [Next.js 14](https://nextjs.org/) (App Router) and [React 18](https://react.dev/)
-- JavaScript with CSS Modules
-- [json-server](https://github.com/typicode/json-server) 0.17 as a fake REST API
-- [remark](https://github.com/remarkjs/remark) + [remark-html](https://github.com/remarkjs/remark-html) for Markdown
-- [winston](https://github.com/winstonjs/winston) for logging
-
-## 📁 Project structure
+The Next.js server is the backend. Pages are Server Components that query the database directly, so the browser receives HTML that is already filled with content. There is no REST API between the page and the database.
 
 ```
-├── posts.json                    # Data served by json-server (12 posts)
-├── next.config.mjs               # Allows remote images from raw.githubusercontent.com
-└── src/
-    ├── logger.js                 # winston logger (error.log and combined.log)
-    ├── app/
-    │   ├── layout.js             # Root layout: font, metadata, sidebar + content
-    │   ├── globals.css
-    │   ├── page.js               # Home: paginated post feed (route "/")
-    │   ├── page.module.css
-    │   └── posts/
-    │       └── [slug]/
-    │           ├── page.js       # Post details (route "/posts/:slug")
-    │           └── page.module.css
-    └── components/
-        ├── Aside/                # Sidebar with the logo
-        ├── Avatar/               # Author avatar and username
-        └── CardPost/             # Post card (regular and highlighted)
+Browser
+   |  GET /?q=react&page=1
+   v
+Next.js server (Server Component)
+   |  db.post.findMany({ where, skip, take, orderBy, include })
+   v
+Prisma Client
+   |  SQL
+   v
+PostgreSQL (Docker, 127.0.0.1:5433)
 ```
 
-## 🚀 Getting started
+Because data is fetched on the server, the page needs no `useEffect`, shows no loading flicker, and search engines see the full content. Database code and credentials never reach the browser.
+
+## Getting started
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) 18.17 or later
-- [Docker](https://www.docker.com/) with Docker Compose, to run PostgreSQL
+- [Docker](https://www.docker.com/) with Docker Compose
 
-### Running locally
-
-The app reads its data from a PostgreSQL database, which runs in Docker. Next.js talks to it directly through Prisma, so there is no separate API to start.
+### Setup
 
 ```bash
-# 1. Clone and install
+# 1. Clone the repository and install dependencies
 git clone https://github.com/DanielGranato/code-connect-nextjs.git
 cd code-connect-nextjs
 npm install
 
-# 2. Create the environment file
-#    For the Docker setup use: user "postgres", password "postgres" (any value works, the
-#    database uses "trust" authentication) and database "codeconnect_dev"
+# 2. Create the environment file (see "Environment variables" below)
 cp .env.example .env
 
-# 3. Start PostgreSQL → localhost:5433 (reachable only from this machine)
+# 3. Start PostgreSQL
 docker compose up -d
 
-# 4. Create the tables and load the seed data (author and 12 posts)
+# 4. Create the tables and load the seed data
 npx prisma migrate dev
 npx prisma db seed
 
-# 5. Start Next.js → http://localhost:3000
+# 5. Start the development server
 npm run dev
 ```
 
-### Available scripts
+The application is then available at [http://localhost:3000](http://localhost:3000).
+
+On later runs, only steps 3 and 5 are needed: start the database if it is not running, then start Next.js. The data persists in a Docker volume.
+
+## Environment variables
+
+Configuration is read from a `.env` file at the project root. This file is ignored by Git. `.env.example` documents the expected format.
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string used by Prisma |
+
+The format is:
+
+```
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5433/DATABASE?schema=public"
+```
+
+For the Docker setup in this repository, use:
+
+```
+DATABASE_URL="postgresql://postgres:postgres@localhost:5433/codeconnect_dev?schema=public"
+```
+
+The user is the default `postgres` user and the database is `codeconnect_dev`, as defined in `docker-compose.yaml`. The container uses `trust` authentication, so the password is not checked, but the connection string still needs a value in that position.
+
+## Database
+
+### Docker
+
+PostgreSQL runs in a container defined in `docker-compose.yaml`:
+
+- **Image:** `postgres:15-alpine`
+- **Port:** the container's port 5432 is published on host port **5433**, to avoid clashing with a PostgreSQL installed locally. It is bound to `127.0.0.1`, so the database accepts connections only from your own machine.
+- **Persistence:** data is stored in the named volume `postgres_data`, so it survives restarting or recreating the container.
+- **Authentication:** `POSTGRES_HOST_AUTH_METHOD: trust` means there is no password. This is acceptable for local development only, which is why the port is not exposed to the network. Never use this configuration in production.
+
+| Command | Effect |
+|---|---|
+| `docker compose up -d` | Starts the database in the background |
+| `docker compose stop` | Stops the container and keeps the data |
+| `docker compose down` | Removes the container and keeps the data |
+| `docker compose down -v` | Removes the container **and the data volume** |
+
+### Data model
+
+The schema is defined in `prisma/schema.prisma`:
+
+- **User:** `id`, `name`, `username` (unique), `avatar`
+- **Post:** `id`, `cover`, `title`, `slug` (unique), `body`, `markdown`, `createdAt`, `updatedAt`, and `authorId`, which references `User`
+
+### Migrations and seed
+
+```bash
+# Apply migrations (creates the tables)
+npx prisma migrate dev
+
+# Load the seed data: one author and 12 posts
+npx prisma db seed
+
+# Optional: browse the data in a web interface
+npx prisma studio
+```
+
+The seed script (`prisma/seed.js`) uses `upsert`, so running it more than once does not duplicate data.
+
+To start over from an empty database, remove the volume and repeat the setup:
+
+```bash
+docker compose down -v
+docker compose up -d
+npx prisma migrate dev
+npx prisma db seed
+```
+
+## Available scripts
 
 | Script | Description |
 |---|---|
@@ -111,33 +178,57 @@ npm run dev
 | `npm run start` | Runs the production build |
 | `npm run lint` | Runs ESLint |
 
-## 🔄 How a page is rendered
+## Routes
+
+| Route | Description |
+|---|---|
+| `/` | Post feed with search (`?q=`) and pagination (`?page=`) |
+| `/posts/[slug]` | Post details |
+| Any other path | Custom 404 page |
+
+## Project structure
 
 ```
-Browser requests /posts/introducao-ao-react
-        ↓
-Next.js runs the Server Component on the server
-        ↓
-fetch → json-server → post data
-        ↓
-remark converts the Markdown snippet into HTML
-        ↓
-The browser receives the page already filled with content
+.
+├── docker-compose.yaml          # PostgreSQL service and data volume
+├── .env.example                 # Template for the environment file
+├── next.config.mjs              # Allows remote images from raw.githubusercontent.com
+├── prisma/
+│   ├── schema.prisma            # Data model (User and Post)
+│   ├── migrations/              # SQL migrations
+│   ├── seed.js                  # Initial data
+│   └── db.js                    # Shared Prisma Client instance
+└── src/
+    ├── logger.js                # winston logger (error.log and combined.log)
+    ├── app/
+    │   ├── layout.js            # Root layout: font, metadata, sidebar, search
+    │   ├── page.js              # Home: searchable, paginated feed
+    │   ├── error.js             # Error page (Client Component)
+    │   ├── not-found.js         # 404 page
+    │   ├── _error/              # Assets for the error pages (private folder)
+    │   └── posts/[slug]/
+    │       └── page.js          # Post details
+    └── components/
+        ├── Aside/               # Sidebar with the logo
+        ├── Avatar/              # Author avatar and username
+        ├── Button/              # Primary button
+        ├── CardPost/            # Post card (regular and highlighted)
+        ├── Heading/             # Page heading
+        ├── SearchForm/          # Title search field
+        └── icons/               # SVG icons
 ```
 
-Because the data is fetched on the server, there is no `useEffect`, no loading flicker, and search engines see the full content.
+## Roadmap
 
-## 🗺️ Roadmap
-
-This repository follows the first three courses of the track, one branch per course:
+This repository follows the first three courses of the track, with one branch per course:
 
 - [x] **Course 1:** Next.js fundamentals (`feature/nextjs-fundamentals`)
-- [ ] **Course 2:** PostgreSQL and Prisma ORM, running with Docker (`feature/postgres-prisma`)
+- [x] **Course 2:** PostgreSQL and Prisma ORM, running with Docker (`feature/postgres-prisma`)
 - [ ] **Course 3:** Server Actions (`feature/server-actions`)
 
 Courses 4 (static site generation) and 5 (AI chatbot with the Vercel AI SDK) are built in separate repositories.
 
-## 🙏 Credits
+## Credits
 
 - Built while following Alura's **"Next.js 14: desenvolvendo aplicações robustas com alta produtividade"** track.
 - Post covers and author avatars come from the course assets repository, [viniciosneves/code-connect-assets](https://github.com/viniciosneves/code-connect-assets).
