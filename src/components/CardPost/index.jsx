@@ -5,7 +5,6 @@ import styles from './cardPost.module.css'
 
 export const CardPost = ({ post, highlight }) => {
     return (
-        <Link href={`/posts/${post.slug}`} className={styles.link}>
         <article className={`${styles.card} ${highlight ? styles.cardHighlight : ''}`}>
             <header className={styles.header}>
                 <figure className={`${styles.cover} ${highlight ? styles.coverHighlight : ''}`}>
@@ -20,6 +19,7 @@ export const CardPost = ({ post, highlight }) => {
             <section className={styles.body}>
                 <h2>{post.title}</h2>
                 <p>{post.body}</p>
+                <Link href={`/posts/${post.slug}`} className={styles.link}>Ver detalhes</Link>
             </section>
             <footer className={styles.footer}>
                 <Avatar 
@@ -28,6 +28,5 @@ export const CardPost = ({ post, highlight }) => {
                 />
             </footer>
         </article>
-        </Link>
     )
 }
