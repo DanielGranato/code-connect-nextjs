@@ -7,6 +7,23 @@
     line-height: 150%;
 }
 
+.textSmall {
+    color: #BCBCBC;
+    text-align: center;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 150%;
+}
+
+.link {
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: none;
+}
+
 .container {
     text-align: center;
 }

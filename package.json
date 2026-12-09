@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "api": "json-server --watch posts.json --port 3042"
+    "lint": "next lint"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -22,7 +21,6 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "json-server": "^0.17.4",
     "prisma": "^5.22.0"
   }
 }

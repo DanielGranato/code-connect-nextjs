@@ -1,6 +1,7 @@
 import { Prompt } from 'next/font/google'
 
 import { Aside } from '@/components/Aside'
+import { SearchForm } from '@/components/SearchForm'
 import './globals.css'
 
 export const metadata = {
@@ -20,7 +21,10 @@ export default function RootLayout({ children }) {
       <body>
         <div className='app-container'>
           <Aside />
-          {children}
+          <div className='content'>
+            <SearchForm />
+            {children}
+          </div>
         </div>
       </body>
     </html>
