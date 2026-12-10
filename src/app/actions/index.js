@@ -1,9 +1,10 @@
 'use server'
 
+import { revalidatePath } from "next/cache";
 import db from "../../../prisma/db";
 
 export async function incrementThumbsUp(post) {
-    
+
     await db.post.update({
         where: {
             id: post.id
@@ -14,11 +15,18 @@ export async function incrementThumbsUp(post) {
             }
         }
     })
+
+    revalidatePath('/')
+    revalidatePath(`/posts/${post.slug}`)
 }
 
 export async function postComment(post, formData) {
 
-    const author = await db.user.findFirst()
+    const author = await db.user.findFirst({
+        where: {
+            username: 'anabeatriz_dev'
+        }
+    })
 
     await db.comment.create({
         data: {
@@ -27,4 +35,7 @@ export async function postComment(post, formData) {
             postId: post.id
         }
     })
+
+    revalidatePath('/')
+    revalidatePath(`/posts/${post.slug}`)
 }
