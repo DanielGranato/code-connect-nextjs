@@ -1,0 +1,35 @@
+.comments {
+    background-color: #171D1F;
+    border-radius: 8px;
+    padding: 24px 16px;
+    margin-top: 40px;
+}
+
+.comments h2 {
+    margin: 0;
+    color: #81FE88;
+    font-size: 22px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.comments ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.comments li {
+    padding: 16px 0;
+    border-bottom: 1px solid #3E3E3F;
+}
+
+.comments li:last-child {
+    border-bottom: none;
+}
+
+.empty {
+    margin: 16px 0 0;
+    color: #888888;
+    font-size: 15px;
+}
