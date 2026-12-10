@@ -1,0 +1,22 @@
+.btn {
+    margin: 8px 0;
+    padding: 0;
+    color: #81FE88;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 600;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.divider {
+    margin: 16px 0;
+    height: 56px;
+    border-left: 1px solid #888888;
+}
+
+.footer {
+    display: flex;
+    justify-content: flex-end;
+}

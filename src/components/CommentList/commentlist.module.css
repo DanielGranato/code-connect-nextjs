@@ -13,18 +13,18 @@
     font-weight: 600;
 }
 
-.comments ul {
+.comments > ul {
     padding: 0;
     margin: 0;
     list-style: none;
 }
 
-.comments li {
+.comments > ul > li {
     padding: 16px 0;
     border-bottom: 1px solid #3E3E3F;
 }
 
-.comments li:last-child {
+.comments > ul > li:last-child {
     border-bottom: none;
 }
 
