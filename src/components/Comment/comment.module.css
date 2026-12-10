@@ -1,0 +1,16 @@
+.comment {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.author ul {
+    justify-content: flex-start;
+}
+
+.comment p {
+    margin: 0;
+    color: #E1E1E1;
+    font-size: 15px;
+    line-height: 150%;
+}

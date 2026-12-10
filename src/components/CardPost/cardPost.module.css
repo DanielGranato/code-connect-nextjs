@@ -1,4 +1,5 @@
 .link {
+    color: #81FE88;
     text-decoration: none;
     cursor: pointer;
 }
@@ -64,4 +65,20 @@
 
 .footer {
     padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.likes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.likes p {
+    margin: 0;
+    color: #BCBCBC;
+    font-size: 15px;
+    line-height: 150%;
 }

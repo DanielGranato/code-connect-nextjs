@@ -20,6 +20,9 @@ async function getAllPosts (page, searchTerm) {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: {
         author: true,
+        comments: {
+          where: { parentId: null },
+        },
       },
     })
     const total = await db.post.count({ where })

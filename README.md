@@ -30,6 +30,9 @@ This is a study project, built while following Alura's *Next.js 14* learning tra
 - Search by post title (case-insensitive), kept across pages
 - Pagination through the `?page=` query string, six posts per page, newest first
 - Post details page with the author and a code snippet converted from Markdown on the server
+- Likes, saved on the server with a Server Action and a pending spinner while the request runs
+- Comments, posted from a modal built on the native `<dialog>` element, listed newest first
+- Replies to comments, loaded on demand from a Route Handler
 - Custom 404 page and a client-side error page
 - Optimized images with `next/image` (including remote covers and avatars) and fonts with `next/font`
 - Structured server-side logging with `winston`
@@ -43,6 +46,7 @@ This is a study project, built while following Alura's *Next.js 14* learning tra
 | Styling | CSS Modules |
 | Database | [PostgreSQL 15](https://www.postgresql.org/), running in Docker |
 | ORM | [Prisma](https://www.prisma.io/) 5.22 |
+| Mutations | [Server Actions](https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations) (likes, comments and replies) |
 | Markdown | [remark](https://github.com/remarkjs/remark) and [remark-html](https://github.com/remarkjs/remark-html) |
 | Logging | [winston](https://github.com/winstonjs/winston) |
 
@@ -62,6 +66,10 @@ Prisma Client
    v
 PostgreSQL (Docker, 127.0.0.1:5433)
 ```
+
+Writes go through **Server Actions**: forms call functions marked with `'use server'`, which update the database and then call `revalidatePath` so the affected pages are rendered again with fresh data.
+
+The only HTTP endpoint is a **Route Handler** (`GET /api/comment/[id]/replies`). It exists because replies are loaded on demand, after the page is already in the browser, so the client needs a URL to call.
 
 Because data is fetched on the server, the page needs no `useEffect`, shows no loading flicker, and search engines see the full content. Database code and credentials never reach the browser.
 
@@ -143,7 +151,8 @@ PostgreSQL runs in a container defined in `docker-compose.yaml`:
 The schema is defined in `prisma/schema.prisma`:
 
 - **User:** `id`, `name`, `username` (unique), `avatar`
-- **Post:** `id`, `cover`, `title`, `slug` (unique), `body`, `markdown`, `createdAt`, `updatedAt`, and `authorId`, which references `User`
+- **Post:** `id`, `cover`, `title`, `slug` (unique), `body`, `markdown`, `likes` (default 0), `createdAt`, `updatedAt`, and `authorId`, which references `User`
+- **Comment:** `id`, `text`, `createdAt`, `updatedAt`, `authorId` (references `User`), `postId` (references `Post`) and an optional `parentId`, which points to another `Comment` and turns it into a reply
 
 ### Migrations and seed
 
@@ -183,7 +192,8 @@ npx prisma db seed
 | Route | Description |
 |---|---|
 | `/` | Post feed with search (`?q=`) and pagination (`?page=`) |
-| `/posts/[slug]` | Post details |
+| `/posts/[slug]` | Post details, comments and replies |
+| `/api/comment/[id]/replies` | `GET`: replies of a comment, as JSON, oldest first |
 | Any other path | Custom 404 page |
 
 ## Project structure
@@ -194,7 +204,7 @@ npx prisma db seed
 ├── .env.example                 # Template for the environment file
 ├── next.config.mjs              # Allows remote images from raw.githubusercontent.com
 ├── prisma/
-│   ├── schema.prisma            # Data model (User and Post)
+│   ├── schema.prisma            # Data model (User, Post and Comment)
 │   ├── migrations/              # SQL migrations
 │   ├── seed.js                  # Initial data
 │   └── db.js                    # Shared Prisma Client instance
@@ -206,15 +216,29 @@ npx prisma db seed
     │   ├── error.js             # Error page (Client Component)
     │   ├── not-found.js         # 404 page
     │   ├── _error/              # Assets for the error pages (private folder)
+    │   ├── actions/
+    │   │   └── index.js         # Server Actions: likes, comments and replies
+    │   ├── api/comment/[id]/replies/
+    │   │   └── route.js         # Route Handler: replies of a comment
     │   └── posts/[slug]/
     │       └── page.js          # Post details
     └── components/
         ├── Aside/               # Sidebar with the logo
         ├── Avatar/              # Author avatar and username
         ├── Button/              # Primary button
-        ├── CardPost/            # Post card (regular and highlighted)
+        ├── CardPost/            # Post card, like button and comment count
+        ├── Comment/             # A single comment
+        ├── CommentList/         # Comments section of a post
         ├── Heading/             # Page heading
+        ├── IconButton/          # Icon-only button
+        ├── Modal/               # Reusable modal on the native <dialog>
+        ├── ModalComment/        # Modal with the comment form
+        ├── ModalReply/          # Modal with the reply form
+        ├── Replies/             # Replies of a comment, loaded on demand
         ├── SearchForm/          # Title search field
+        ├── Spinner/             # Loading indicator
+        ├── SubmitButton/        # Submit button with pending state
+        ├── Subheading/, Textarea/
         └── icons/               # SVG icons
 ```
 
@@ -224,7 +248,7 @@ This repository follows the first three courses of the track, with one branch pe
 
 - [x] **Course 1:** Next.js fundamentals (`feature/nextjs-fundamentals`)
 - [x] **Course 2:** PostgreSQL and Prisma ORM, running with Docker (`feature/postgres-prisma`)
-- [ ] **Course 3:** Server Actions (`feature/server-actions`)
+- [x] **Course 3:** Server Actions (`feature/server-actions`)
 
 Courses 4 (static site generation) and 5 (AI chatbot with the Vercel AI SDK) are built in separate repositories.
 
