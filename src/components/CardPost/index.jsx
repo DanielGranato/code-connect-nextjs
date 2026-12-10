@@ -10,7 +10,7 @@ export const CardPost = ({ post, highlight }) => {
     const submitThumbsUp = incrementThumbsUp.bind(null, post);
 
     return (
-        <article className={styles.card} style={{ width: highlight ? 993 : 486 }}>
+        <article className={styles.card} style={{ width: highlight ? 993 : '100%' }}>
             <header className={styles.header}>
                 <figure style={{ height: highlight ? 300 : 133 }}>
                     <Image
@@ -26,7 +26,7 @@ export const CardPost = ({ post, highlight }) => {
                 <Link href={`/posts/${post.slug}`}>Ver detalhes</Link>
             </section>
             <footer className={styles.footer}>
-                <div>
+                <div className={styles.likes}>
                     <form action={submitThumbsUp}>
                         <ThumbsUpButton />
                     </form>
