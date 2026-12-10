@@ -2,12 +2,14 @@ import Image from "next/image"
 import { Avatar } from "../Avatar"
 import styles from './cardPost.module.css'
 import Link from "next/link"
-import { incrementThumbsUp } from "@/app/actions"
+import { incrementThumbsUp, postComment } from "@/app/actions"
 import { ThumbsUpButton } from "./ThumbsUpButton"
+import { ModalComment } from "../ModalComment"
 
 export const CardPost = ({ post, highlight }) => {
 
     const submitThumbsUp = incrementThumbsUp.bind(null, post);
+    const submitComment = postComment.bind(null, post);
 
     return (
         <article className={styles.card} style={{ width: highlight ? 993 : '100%' }}>
@@ -33,6 +35,7 @@ export const CardPost = ({ post, highlight }) => {
                     <p>
                         {post.likes}
                     </p>
+                    <ModalComment action={submitComment} />
                 </div>
                 <Avatar
                     imageSrc={post.author.avatar}

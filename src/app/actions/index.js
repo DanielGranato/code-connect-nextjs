@@ -15,3 +15,16 @@ export async function incrementThumbsUp(post) {
         }
     })
 }
+
+export async function postComment(post, formData) {
+
+    const author = await db.user.findFirst()
+
+    await db.comment.create({
+        data: {
+            text: formData.get('text'),
+            authorId: author.id,
+            postId: post.id
+        }
+    })
+}
