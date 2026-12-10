@@ -36,6 +36,9 @@ export const CardPost = ({ post, highlight }) => {
                         {post.likes}
                     </p>
                     <ModalComment action={submitComment} />
+                    <p>
+                        {post.comments.length}
+                    </p>
                 </div>
                 <Avatar
                     imageSrc={post.author.avatar}
